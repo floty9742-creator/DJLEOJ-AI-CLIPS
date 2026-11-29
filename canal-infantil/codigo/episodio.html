@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Pipo cuenta</title>
+<style>
+@font-face{font-family:"FR";font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka/files/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"FR";font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#8fd3ff;font-family:"FR",sans-serif}
+#sky{position:absolute;inset:0;background:linear-gradient(#69c4ff 0%,#a9e1ff 45%,#e9f8ff 75%)}
+#sun{position:absolute;right:80px;top:170px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#fff6b0 0%,#ffe35c 55%,rgba(255,227,92,0) 72%)}
+#cv{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+#title{position:absolute;left:0;right:0;top:120px;text-align:center}
+#title small{display:inline-block;background:#ff7aa8;color:#fff;font:700 40px "FR";padding:12px 34px;border-radius:99px;letter-spacing:.04em;box-shadow:0 8px 0 #d94f80}
+#title h1{font:700 150px/1 "FR";color:#fff;margin-top:26px;text-shadow:0 10px 0 #3a8fd0,0 0 40px rgba(58,143,208,.6);-webkit-text-stroke:10px #3a8fd0;paint-order:stroke fill}
+#dots{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:center;gap:26px}
+#dots i{width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.55);border:8px solid #fff;box-shadow:0 8px 0 rgba(58,143,208,.4)}
+#dots i.on{background:#ff4d4d;border-color:#fff;box-shadow:0 8px 0 #b92d2d}
+#num{position:absolute;font:700 300px/1 "FR";color:#fff;text-shadow:0 14px 0 #ff7aa8;-webkit-text-stroke:18px #ff4d8a;paint-order:stroke fill;width:300px;text-align:center}
+#sub{position:absolute;left:50px;right:50px;bottom:150px;text-align:center;font:700 82px/1.1 "FR";color:#fff;-webkit-text-stroke:14px #2a6fb0;paint-order:stroke fill;text-shadow:0 8px 0 #2a6fb0}
+#ask{position:absolute;left:0;right:0;top:360px;text-align:center}
+#ask b{display:inline-block;font:700 420px/1 "FR";color:#fff;-webkit-text-stroke:26px #ff4d8a;paint-order:stroke fill;text-shadow:0 20px 0 #ff7aa8}
+#end{position:absolute;inset:0;background:linear-gradient(#69c4ff,#e9f8ff);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#end h2{font:700 130px/1.05 "FR";color:#fff;-webkit-text-stroke:12px #3a8fd0;paint-order:stroke fill;text-shadow:0 10px 0 #3a8fd0}
+#end p{font:700 60px "FR";color:#2a6fb0;margin-top:30px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<div id="sky"></div><div id="sun"></div><canvas id="cv" width="1080" height="1920"></canvas>
+<div id="ui"><div id="title"><small>Capítulo 1</small><h1>Pipo cuenta</h1></div><div id="dots"></div><div id="num"></div><div id="ask"><b id="ansb"></b></div><div id="sub"></div></div>
+<div id="end"><h2>¡Hasta<br>pronto!</h2><p>Capítulo 2 muy pronto</p></div>
+<script type="module">
+import * as THREE from 'three';
+const TLN=await (await fetch('./timeline.json')).json();
+const W=1080,H=1920;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const eb=x=>{x=clamp(x);const c1=1.8,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const R=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.setClearColor(0,0);
+const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(38,W/H,.1,100);
+sc.add(new THREE.AmbientLight(0xffffff,1.35));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,6,8);sc.add(dl);
+// degradado de dibujos animados
+const gc=document.createElement('canvas');gc.width=4;gc.height=1;{const x=gc.getContext('2d');['#777','#bbb','#fff','#fff'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(i,0,1,1)})}
+const gm=new THREE.CanvasTexture(gc);gm.minFilter=gm.magFilter=THREE.NearestFilter;
+const toon=c=>new THREE.MeshToonMaterial({color:c,gradientMap:gm});
+const OL=new THREE.MeshBasicMaterial({color:0x2b1a14,side:THREE.BackSide});
+function M(geo,col,x=0,y=0,z=0,sx=1,sy=1,sz=1,ol=.05){const m=new THREE.Mesh(geo,typeof col==='number'?toon(col):col);m.position.set(x,y,z);m.scale.set(sx,sy,sz);if(ol){const o=new THREE.Mesh(geo,OL);o.scale.setScalar(1+ol);m.add(o)}return m}
+const SPH=new THREE.SphereGeometry(1,32,24);
+// ---------- Pipo
+const pipo=new THREE.Group();sc.add(pipo);
+const body=M(SPH,0xfff4ec,0,.95,0,.95,1.05,.85);pipo.add(body);
+const belly=M(SPH,0xffffff,0,.85,.55,.6,.72,.4,0);pipo.add(belly);
+const head=new THREE.Group();head.position.set(0,2.35,0);pipo.add(head);
+head.add(M(SPH,0xfff4ec,0,0,0,.95,.85,.85));
+const earL=new THREE.Group(),earR=new THREE.Group();
+for(const [e,s] of [[earL,-1],[earR,1]]){e.position.set(s*.38,.65,0);const cap=new THREE.CapsuleGeometry(.24,.95,8,16);e.add(M(cap,0xfff4ec,0,.65,0));e.add(M(new THREE.CapsuleGeometry(.12,.7,6,12),0xffb3c1,0,.62,.17,1,1,.6,0));e.rotation.z=-s*.18;head.add(e)}
+const eyes=[];
+for(const s of[-1,1]){const eg=new THREE.Group();eg.position.set(s*.34,.1,.74);eg.add(M(SPH,0x2b1a14,0,0,0,.13,.17,.1,0));eg.add(M(SPH,0xffffff,.035,.05,.09,.045,.05,.03,0));head.add(eg);eyes.push(eg)}
+head.add(M(SPH,0xff8fa8,0,-.12,.8,.12,.09,.08,0));
+for(const s of[-1,1])head.add(M(SPH,0xffa7b8,s*.55,-.18,.62,.17,.11,.05,0));
+const mouth=M(SPH,0x6a1f2a,0,-.32,.76,.15,.02,.06,0);head.add(mouth);
+const armL=new THREE.Group(),armR=new THREE.Group();
+for(const [a,s] of [[armL,-1],[armR,1]]){a.position.set(s*.85,1.55,0);a.add(M(new THREE.CapsuleGeometry(.17,.5,6,12),0xfff4ec,0,-.3,0));pipo.add(a)}
+const feet=[];for(const s of[-1,1]){const f=M(SPH,0xfff4ec,s*.42,.12,.35,.36,.2,.5);pipo.add(f);feet.push(f)}
+pipo.add(M(SPH,0xffffff,0,.55,-.85,.32,.32,.32));
+pipo.position.set(-1.35,-3.4,.5);
+// ---------- escena
+const hill=M(SPH,0x7ed957,0,-34,0,45,31,30,0);sc.add(hill);
+const hill2=M(SPH,0x66c64a,-9,-9.5,-8,9,5,5,0);sc.add(hill2);
+const trunk=M(new THREE.CylinderGeometry(.35,.5,3.4,16),0x9b6a3c,2.15,-1.8,-.6,1,1,1);sc.add(trunk);
+const fol=new THREE.Group();fol.position.set(1.3,2.4,-.2);sc.add(fol);
+for(const [x,y,z,r] of [[0,0,0,1.6],[-1.1,-.3,.1,1.15],[1.15,-.2,.1,1.2],[.1,.95,0,1.1],[-.5,-.9,.3,.9],[.7,-.95,.3,.9]])fol.add(M(SPH,0x3fae4a,x,y,z,r,r,r));
+const ASP=[[.8,2.3],[1.85,2.1],[1.3,2.95],[.45,3.0],[2.15,2.8]];
+const apples=ASP.map(([x,y])=>{const g=new THREE.Group();g.add(M(SPH,0xff3b3b,0,0,0,.3,.28,.3));g.add(M(new THREE.CylinderGeometry(.03,.03,.14,8),0x6b3d1d,0,.3,0,1,1,1,0));g.add(M(SPH,0x2fbf4f,.13,.31,0,.14,.06,.08,0));g.position.set(x,y,1.2);sc.add(g);return g});
+// cesta
+const bas=new THREE.Group();bas.position.set(1.2,-3.1,.7);sc.add(bas);
+bas.add(M(new THREE.CylinderGeometry(.8,.62,.8,24,1,true),new THREE.MeshToonMaterial({color:0xc58a4a,gradientMap:gm,side:THREE.DoubleSide}),0,0,0,1,1,1,0));
+bas.add(M(new THREE.TorusGeometry(.8,.07,10,32),0xa86f35,0,.4,0,1,1,1,0).rotateX(Math.PI/2));
+const inner=new THREE.Mesh(new THREE.CircleGeometry(.62,24),toon(0x7b4b22));inner.rotation.x=-Math.PI/2;inner.position.y=-.38;bas.add(inner);
+const FIN=[[-.3,-2.95,.9],[.3,-2.95,.9],[0,-2.9,.55],[-.15,-2.58,.75],[.2,-2.58,.75]].map(([x,y,z])=>[1.2+x,y,z]);
+// nubes
+const clouds=[];for(const [x,y,z,s] of [[-1.6,6.2,-5,1],[2.2,4.6,-6,.8],[-2.6,3.2,-7,.7]]){const g=new THREE.Group();for(const [dx,dy,r] of [[0,0,.9],[.9,-.1,.7],[-.9,-.15,.65],[.4,.4,.65]])g.add(M(SPH,new THREE.MeshBasicMaterial({color:0xffffff}),dx,dy,0,r,r*.8,r*.7,0));g.position.set(x,y,z);g.scale.setScalar(s);sc.add(g);clouds.push(g)}
+// flores
+for(const [x,z,c] of [[-2.4,1.8,0xff7aa8],[-.3,2.4,0xffd34d],[2.4,1.6,0xff7aa8],[3,.2,0xffffff],[-2.9,.2,0xffd34d]]){const g=new THREE.Group();g.add(M(new THREE.CylinderGeometry(.03,.03,.5,6),0x2f9a3a,0,.25,0,1,1,1,0));g.add(M(SPH,c,0,.55,0,.17,.17,.17,0));g.position.set(x,-4.55,z);sc.add(g)}
+// destellos
+const spark=[];for(let k=0;k<5;k++){const g=new THREE.Group();for(let i=0;i<10;i++){const s=M(SPH,0xffe14d,0,0,0,.09,.09,.09,0);g.add(s)}g.visible=false;sc.add(g);spark.push(g)}
+// ---------- UI
+for(let i=0;i<5;i++){const d=document.createElement('i');$('dots').appendChild(d)}
+const say=TLN.events;
+function mouthOpen(t){for(const e of say)if(t>=e.t0&&t<e.t0+e.dur)return .35+.65*Math.abs(Math.sin(t*17));return 0}
+function curSub(t){for(const e of say)if(t>=e.t0-.05&&t<e.t0+e.dur+.35)return e.text;return ''}
+const D=TLN.drops,J=TLN.jump,ASK=TLN.ask,ANS=TLN.ans,BYE=TLN.bye,END=TLN.END;
+const GRAV=(y0,y1)=>2*(y0-y1)/.81;
+window.setTime=function(t){
+ // cámara
+ cam.position.set(Math.sin(t*.35)*.35,.2+Math.sin(t*.5)*.1,15);const push=t>J?clamp((t-J)/2.5)*.9:0;cam.position.z=15-push;cam.lookAt(0,-.3,0);
+ clouds.forEach((c,i)=>{c.position.x+=0;c.position.x=[-1.6,2.2,-2.6][i]+Math.sin(t*.25+i*2)*.5});
+ // Pipo
+ const enter=eo((t-1.8)/.9);let py=-3.4,sy=1,jumping=0;
+ const jt=t-J;if(jt>0&&jt<1.8){jumping=1;py+=Math.abs(Math.sin(jt*Math.PI*1.9))*1.1*(1-jt/2.2)}
+ py+=(1-enter)*-3+Math.abs(Math.sin(t*3))*.04;
+ pipo.position.set(-1.35,py,.5);pipo.scale.set(1,1,1);pipo.scale.y=1+Math.sin(t*3)*.012;
+ pipo.rotation.z=Math.sin(t*1.5)*.03+(jumping?Math.sin(jt*10)*.08:0);
+ const sp=mouthOpen(t);mouth.scale.set(.15,.02+sp*.13,.06);
+ const blink=(t%3.4)<.12?.1:1;eyes.forEach(e=>e.scale.y=blink);
+ earL.rotation.z=.18+Math.sin(t*2.2)*.06+(sp?Math.sin(t*14)*.04:0);earR.rotation.z=-.18+Math.sin(t*2.2+1)*.06;
+ // saludo al inicio y al final
+ let wave=0;if(t>3&&t<5)wave=1;if(t>=BYE&&t<BYE+2.4)wave=1;
+ armR.rotation.z=wave?-2.4+Math.sin(t*9)*.35:-.25+Math.sin(t*1.5)*.05;armL.rotation.z=jumping?2.4-Math.sin(jt*10)*.3:.25-Math.sin(t*1.5)*.05;
+ if(jumping)armR.rotation.z=-2.4+Math.sin(jt*10)*.3;
+ // manzanas
+ let landed=0,numShow='';let numT=0;
+ apples.forEach((a,k)=>{const d=D[k],[fx,fy,fz]=FIN[k];const [hx,hy]=ASP[k];
+  const fall=t-d.t0;
+  if(fall<-.0){const w=(t>d.t0-.7)?Math.sin(t*40)*.03:0;a.position.set(hx+w,hy+Math.sin(t*1.5+k)*.02,1.2);a.rotation.z=w*3;}
+  else if(fall<.9){const u=fall/.9;a.position.set(hx+(fx-hx)*u,hy-(hy-fy)*u*u,1.2+(fz-1.2)*u);a.rotation.z=u*5}
+  else{const l=fall-.9;const b=Math.abs(Math.sin(l*9))*Math.exp(-l*5)*.35;a.position.set(fx,fy+b,fz);a.rotation.z=0;landed=k+1;
+   if(l<1.4){numShow=String(k+1);numT=l}}
+  const s=spark[k];const l=t-d.land;s.visible=l>0&&l<.7;if(s.visible){s.children.forEach((c,i)=>{const an=i/10*6.283,r=.2+l*2.2;c.position.set(fx+Math.cos(an)*r,fy+.2+Math.sin(an)*r,fz+.3);c.scale.setScalar(.09*(1-l/.7)*3)})}
+ });
+ R.render(sc,cam);
+ // UI
+ const tt=$('title');tt.style.display=t<3.6?'block':'none';tt.style.opacity=t>3?1-(t-3)/.6:1;tt.style.transform=`translateY(${(1-eb(t/.9))*-300}px) scale(${.8+.2*eb(t/.9)})`;
+ const dots=$('dots').children;for(let i=0;i<5;i++)dots[i].className=i<landed?'on':'';$('dots').style.opacity=t>D[0].t0-.5?1:0;
+ const n=$('num');n.style.display=numShow?'block':'none';if(numShow){n.textContent=numShow;const k=eb(numT/.35);n.style.left=(W/2-150+0)+'px';n.style.top=(560-numT*120)+'px';n.style.opacity=clamp(1-(numT-1)/.4);n.style.transform=`scale(${clamp(k)}) rotate(${(1-clamp(k))*-20}deg)`}
+ $('sub').textContent=t<END-.5?curSub(t):'';
+ const ab=$('ansb');const showAns=t>ANS&&t<BYE-.2;ab.textContent=showAns?'5':'';ab.style.transform=`scale(${showAns?eb((t-ANS)/.5):0})`;
+ if(t>ANS&&t<BYE-.2)$('sub').textContent='¿Cuántas manzanas ves?';
+ $('end').style.display=t>BYE+1.2?'flex':'none';$('end').style.opacity=clamp((t-BYE-1.2)/.5);
+ document.body.style.opacity=t>END-.4?Math.max(0,(END-t)/.4):1;
+};
+await document.fonts.ready;window.READY=true;window.setTime(0);
+</script></body></html>
