@@ -112,10 +112,14 @@ const POOL=Array.from({length:10},()=>bubble(''));
 const hearts=[];for(let i=0;i<8;i++){const g=new THREE.Group();const a=M(SPH,new THREE.MeshBasicMaterial({color:0xff5b86}),-.09,0,0,.12,.12,.05,false),b=M(SPH,new THREE.MeshBasicMaterial({color:0xff5b86}),.09,0,0,.12,.12,.05,false);const t=M(CONE,new THREE.MeshBasicMaterial({color:0xff5b86}),0,-.12,0,.2,.2,.05,false);t.rotation.z=Math.PI;g.add(a,b,t);g.visible=false;sc.add(g);hearts.push(g)}
 const conf=[];for(let i=0;i<40;i++){const m=M(SPH,new THREE.MeshBasicMaterial({color:[0xff5b86,0xffd23a,0x4ec3ff,0x7be05f][i%4]}),0,0,0,.09,.09,.02,false);m.visible=false;sc.add(m);conf.push(m)}
 // ---------- línea de tiempo (de la canción)
+const LTS=[
+ [[14.4,17.15,20.35,24.0,29.2,33.2,36.3,38.4],[17.1,20.3,23.95,28.2,32.6,35.7,38.35,41.6]],
+ [[43.4,46.5,50.05,54.1,60.4,64.4,67.6,69.7],[46.45,50.0,54.05,58.8,63.9,67.5,69.65,72.0]],
+ [[85.0,87.6,90.7,94.2,99.3,103.8,107.8,109.3],[87.55,90.65,94.15,98.2,103.2,106.9,109.25,111.6]]];
 const VERSES=[
- {A:[14.4,20.35],B:[20.35,29.1],C:[29.1,36.2],D:[36.2,43.3]},
- {A:[43.3,50.05],B:[50.05,60.2],C:[60.2,67.55],D:[67.55,72.0],O:[72.0,84.9]},
- {A:[84.9,90.7],B:[90.7,99.2],C:[99.2,107.0],D:[107.0,111.4],O:[111.4,125.1]}];
+ {A:[14.4,20.35],B:[20.35,29.2],C:[29.2,36.3],D:[36.3,43.3]},
+ {A:[43.3,50.05],B:[50.05,60.4],C:[60.4,67.6],D:[67.6,72.0],O:[72.0,84.9]},
+ {A:[84.9,90.7],B:[90.7,99.3],C:[99.3,107.8],D:[107.8,111.4],O:[111.4,125.1]}];
 const LYR={A:['Los pollitos dicen pío, pío, pío','cuando ven la papa y el puré que ya salió'],B:['La gallina va corriendo con su falda de cocina','y al servirles la comidita suena “cloc-cloc” la esquina'],C:['Bajo sus dos alas, calentitos, hacen “pi”','se quedan cabeceando, “trii-trii-trii”'],D:['Cuando se despiertan cantan de una vez:','“¡Mamá, dame otro bocado, que ya quiero otra vez!”']};
 function sceneAt(t){for(let v=0;v<3;v++)for(const k of ['A','B','C','D','O']){const w=VERSES[v][k];if(w&&t>=w[0]&&t<w[1])return{v,k,u:t-w[0],dur:w[1]-w[0]}}return null}
 const SKY=[['#69c4ff','#e9f8ff','#fff6b0'],['#ffb36b','#ffeccd','#ffd27a'],['#7f6bd6','#ffb48a','#ffe9b0']];
@@ -139,36 +143,48 @@ window.setTime=function(t){
   const u=t;cx=0;cz=12;cy=.8;ly=-.9;chicks.forEach((c,i)=>{const a=eb((u-2.0-i*.1)/.55);setChick(c,-4.8+i*2.4,-2.3+hop(t,i,.5)*clamp(a)*(t>2.0?1:0),2.5-(1-clamp(a))*0,.2*Math.sin(t*2+i),Math.abs(Math.sin(t*9+i))>.6?.5:0,.5+Math.sin(t*14+i)*.4);c.scale.setScalar(1.3*clamp(a)+.01)});
   hen.visible=false;
  } else if(sn){
-  const {k,u,dur}=sn;const lines=LYR[k]||[];
+  const {v,k,u,dur}=sn;const LS=LTS[v][0],LE=LTS[v][1];const lines=LYR[k]||[];
   const sing=true;
-  if(k==='A'){cx=-2.6+Math.sin(u*.2)*.6;cz=11.5;cy=.5;lx=-2.6;ly=-.9;potato.visible=pure.visible=true;
-   const pop=eb(u/.8);pure.scale.setScalar(Math.max(.001,pop));potato.scale.setScalar(Math.max(.001,eb((u-.3)/.8)));
-   steam.forEach((s,i)=>{s.visible=true;const q=((u*.5+i/6)%1);s.position.set(.9+Math.sin(q*6+i)*.2,1.8+q*1.6,Math.cos(i)*.1);s.scale.setScalar(.1+q*.25);s.material.opacity=.5*(1-q)});
-   chicks.forEach((c,i)=>{const[x,z]=CH[i];const mouth=(u>1.25&&Math.floor((u-1.25)/BEAT)%5===i&&((u-1.25)%BEAT)<.45)?.5:0;setChick(c,x+Math.sin(u*.7+i)*.2,-2.3+hop(u,i*1.1,.4),z+.8,.35+Math.sin(u+i)*.15,mouth,.6+Math.sin(u*9+i)*.5,Math.sin(u*4.2+i)*.06);c.scale.setScalar(1.5);
-    if(mouth){V.set(x,-.3,z+.8);bub(V,'¡pío!',eb(((u-1.25)%BEAT)/.25))}});
+  if(k==='A'){cx=-2.6+Math.sin(u*.2)*.6;cz=11.5;cy=.5;lx=-2.6;ly=-.9;
+   const tf=t-LS[1];const food=tf>-.05;potato.visible=pure.visible=food;
+   if(food){pure.scale.setScalar(Math.max(.001,eb(tf/.8)));potato.scale.setScalar(Math.max(.001,eb((tf-.25)/.8)));
+    steam.forEach((s_,i)=>{s_.visible=true;const q=(((t-LS[1])*.5+i/6)%1);s_.position.set(.9+Math.sin(q*6+i)*.2,1.8+q*1.6,Math.cos(i)*.1);s_.scale.setScalar(.1+q*.25);s_.material.opacity=.5*(1-q)})}
+   const tp=t-LS[0];
+   chicks.forEach((c,i)=>{const[x,z]=CH[i];const on=(Math.floor(tp/BEAT)%5===i&&(tp%BEAT)<.45);
+    setChick(c,x+Math.sin(u*.7+i)*.2,-2.3+hop(t,i*1.1,food?.7:.4),z+.8,.35+(food?.35:0)+Math.sin(u+i)*.15,on?.5:(food?.25:0),.6+Math.sin(u*9+i)*.5,Math.sin(u*4.2+i)*.06);c.scale.setScalar(1.5);
+    if(on){V.set(x,-.3,z+.8);bub(V,'¡pío!',eb((tp%BEAT)/.25))}});
   }
-  if(k==='B'){const run=clamp(u/4.2);const hx_=8.5-run*(8.5-.2);cx=(8.5-run*8.5)*.55-1;cz=12;cy=.6;lx=cx;ly=-.7;
-   hen.visible=true;hen.scale.setScalar(1.05);const wad=run<1?1:0;hen.position.set(hx_,-2.3+(wad?Math.abs(Math.sin(u*9))*.28:0),.6);hen.rotation.y=-.45*(1-run)+Math.PI*0+(wad?Math.sin(u*9)*.05:0)-.2*run;hen.rotation.z=wad?Math.sin(u*9)*.05:0;
-   legs.forEach((l,i)=>{l.rotation.x=wad?Math.sin(u*9+i*Math.PI)*.8:0});hw[1].rotation.z=-.3-(wad?Math.abs(Math.sin(u*9))*.9:.15);hw[-1].rotation.z=.3+(wad?Math.abs(Math.sin(u*9))*.9:.15);
-   hlo.rotation.x=(Math.floor(u/.8)%2===0&&(u%.8)<.4)?.45:0;
+  if(k==='B'){const L3s=LS[2],L4s=LS[3],L4e=LE[3];const runT=L4s-L3s-.4;const run=clamp((t-L3s)/runT);const hx_=8.5-run*8.3;
+   cx=(8.5-run*8.5)*.55-1;cz=12;cy=.6;lx=cx;ly=-.7;
+   hen.visible=true;hen.scale.setScalar(1.05);const wad=run<1?1:0;const uu=t-L3s;
+   hen.position.set(hx_,-2.3+(wad?Math.abs(Math.sin(uu*9))*.28:0),.6);hen.rotation.y=-.45*(1-run)-.2*run+(wad?Math.sin(uu*9)*.05:0);hen.rotation.z=wad?Math.sin(uu*9)*.05:0;
+   legs.forEach((l,i)=>{l.rotation.x=wad?Math.sin(uu*9+i*Math.PI)*.8:0});
+   hw[1].rotation.z=-.3-(wad?Math.abs(Math.sin(uu*9))*.9:.15);hw[-1].rotation.z=.3+(wad?Math.abs(Math.sin(uu*9))*.9:.15);
+   const serve=t-(L3s+runT);hlo.rotation.x=(serve>0&&(serve%.8)<.4)?.45:0;
    potato.visible=pure.visible=true;pure.scale.setScalar(1);potato.scale.setScalar(1);
-   chicks.forEach((c,i)=>{const px=run<1?-7.2+i*2.2:-6.2+i*1.7;const peck=run>=1?Math.abs(Math.sin((u-4.2)*7+i))*.35:0;setChick(c,px,-2.3+hop(u,i,run<1?.35:.08),CH[i][1]+.9,.5-(run>=1?.25:0),run>=1?peck:0,.5+Math.sin(u*9+i)*.4,run>=1?.18:0);c.scale.setScalar(1.5)});
-   if(run>=1){const m=Math.floor((u-4.2)/.8);const kk=eb(((u-4.2)%.8)/.25);V.set(hx_+.2,3.4,1);bub(V,'cloc-cloc',kk);}
+   chicks.forEach((c,i)=>{const px=run<1?-7.2+i*2.2:-6.2+i*1.7;const peck=serve>0?Math.abs(Math.sin(serve*7+i))*.35:0;
+    setChick(c,px,-2.3+hop(t,i,run<1?.5:.08),CH[i][1]+.9,run<1?.9:.5-.25,serve>0?peck:0,.5+Math.sin(uu*9+i)*.4,serve>0?.18:0);c.scale.setScalar(1.5)});
+   if(t>L4s+(L4e-L4s)*.4){const tt2=t-(L4s+(L4e-L4s)*.4);V.set(hx_+.2,3.4,1);bub(V,'cloc-cloc',eb((tt2%.8)/.25))}
   }
-  if(k==='C'){cx=-.3;cz=u<2?12:9.5;cy=.5;lx=-.3;ly=-.7;
-   hen.visible=true;const spread=u<1.6?1:u<3.2?clamp(1-(u-1.6)/1):0;const sit=clamp((u-.5)/.8);hen.position.set(-.3,-2.3-.35*sit,.5);hen.rotation.y=0;hen.scale.set(1.05,1.05-.12*sit,1.05);
+  if(k==='C'){const L5s=LS[4],L6s=LS[5];cx=-.3;cz=(t<L5s+1.8)?12:9.5;cy=.5;lx=-.3;ly=-.7;
+   hen.visible=true;const spread=t<L6s?1:clamp(1-(t-L6s)/1.0);const sit=clamp((t-L5s)/.8);
+   hen.position.set(-.3,-2.3-.35*sit,.5);hen.rotation.y=0;hen.scale.set(1.05,1.05-.12*sit,1.05);
    hw[1].rotation.z=-(.3+spread*1.2)+(1-spread)*-.35;hw[-1].rotation.z=(.3+spread*1.2)-(1-spread)*-.35;
-   const nod=u>3.4?Math.sin((u-3.4)*3)*.18:0;hh.rotation.x=nod;hh.rotation.z=nod*.4;
-   chicks.forEach((c,i)=>{const t0=.6+i*.25;const r=eo((u-t0)/1.2);const tx=-.3+(i-2)*.38;const sx=CH[i][0]+(-.3-CH[i][0])*0;const px=CH[i][0]*(1-r)+tx*r;const pz=(CH[i][1]+.9)*(1-r)+.7*r;
-    const asleep=u>3.4;setChick(c,px,-2.3+hop(u,i,.3)*(1-r)+(asleep?-.1:0)+(1-r)*0,pz,.4*(1-r),(u>1.6&&u<3.4&&!(u%1>.5))?.3:0,.4*(1-r)+.1,(asleep?Math.sin((u-3.4)*3+i*.4)*.12:0));c.scale.setScalar(1.5-.2*r)});
-   if(u>1.9&&u<3.5){const kk=eb(((u-1.9)%.7)/.25);V.set(-.3+((Math.floor((u-1.9)/.7)%3)-1)*.8,1.9,1.4);bub(V,'¡pi!',kk)}
-   if(u>=3.5){const j=Math.floor((u-3.5)/.9);const kk=eb(((u-3.5)%.9)/.3);V.set(-.3+((j%3)-1)*.9,1.55,1.4);bub(V,'trii-trii-trii',kk)}
-   if(u>3.2)hearts.forEach((h,i)=>{const q=((u-3.2)*.35+i/8)%1;h.visible=true;h.position.set(-.3+Math.sin(i*2.3)*1.5,1+q*3.2,1.2+Math.cos(i)*.4);h.scale.setScalar(clamp(q*4)*(1-q*.4)*1.5);h.rotation.z=Math.sin(i+t)*.2});
-  }
-  if(k==='D'){cx=-.3;cz=12;cy=.6;lx=-.3;ly=-.8;hen.visible=true;const open=clamp(u/.8);hen.position.set(4.2,-2.3,.2);hen.rotation.y=-.3;hen.scale.setScalar(1.05);hw[1].rotation.z=-(.3+(1-open)*.5+open*.6)+Math.sin(u*5)*.1;hw[-1].rotation.z=(.3+(1-open)*.5+open*.6);hlo.rotation.x=(u%1.2<.5)?.4:0;hh.rotation.x=0;hh.rotation.z=0;
+   const asleep=t>L6s+.3;const nod=asleep?Math.sin((t-L6s)*3)*.18:0;hh.rotation.x=nod;hh.rotation.z=nod*.4;
    potato.visible=pure.visible=true;pure.scale.setScalar(1);potato.scale.setScalar(1);
-   chicks.forEach((c,i)=>{const jmp=Math.abs(Math.sin(u*5+i*.8))*.9*clamp((u-.3)/.6);const px=-6.4+i*1.75;setChick(c,px,-2.3+jmp,.9+(i%2)*.4,-.3+Math.sin(u*2+i)*.2,(u%BEAT)<.45?.5:.05,1.1+Math.sin(u*10+i)*.5,Math.sin(u*5+i*.8)*.12);c.scale.setScalar(1.5)});
-   V.set(-1.7,1.2,1.3);bub(V,'¡Mamá, dame otro bocado!',eb(u/.5),{fontSize:'58px'});
+   chicks.forEach((c,i)=>{const t0=L5s+.3+i*.3;const r=eo((t-t0)/1.2);const tx=-.3+(i-2)*.38;const px=CH[i][0]*(1-r)+tx*r;const pz=(CH[i][1]+.9)*(1-r)+.7*r;
+    setChick(c,px,-2.3+hop(t,i,.3)*(1-r)+(asleep?-.1:0),pz,.4*(1-r),(t>L5s+1.6&&t<L6s&&!(t%1>.5))?.3:0,.4*(1-r)+.1,(asleep?Math.sin((t-L6s)*3+i*.4)*.12:0));c.scale.setScalar(1.5-.2*r)});
+   if(t>L5s+1.8&&t<L6s){const kk=eb(((t-L5s-1.8)%.7)/.25);V.set(-.3+((Math.floor((t-L5s-1.8)/.7)%3)-1)*.8,.9,1.4);bub(V,'¡pi!',kk)}
+   if(t>=L6s+.4){const j=Math.floor((t-L6s-.4)/.9);const kk=eb(((t-L6s-.4)%.9)/.3);V.set(-.3+((j%3)-1)*.9,.6,1.4);bub(V,'trii-trii-trii',kk)}
+   if(t>L6s)hearts.forEach((h,i)=>{const q=((t-L6s)*.35+i/8)%1;h.visible=true;h.position.set(-.3+Math.sin(i*2.3)*1.5,1+q*3.2,1.2+Math.cos(i)*.4);h.scale.setScalar(clamp(q*4)*(1-q*.4)*1.5);h.rotation.z=Math.sin(i+t)*.2});
+  }
+  if(k==='D'){const L7s=LS[6],L8s=LS[7];cx=-.3;cz=12;cy=.6;lx=-.3;ly=-.8;hen.visible=true;const open=clamp((t-L7s)/.8);
+   hen.position.set(4.2,-2.3,.2);hen.rotation.y=-.3;hen.scale.setScalar(1.05);hw[1].rotation.z=-(.3+(1-open)*.5+open*.6)+Math.sin(t*5)*.1*open;hw[-1].rotation.z=(.3+(1-open)*.5+open*.6);hlo.rotation.x=(t>=L8s&&(t%1.2)<.5)?.4:0;hh.rotation.x=0;hh.rotation.z=0;
+   potato.visible=pure.visible=true;const pp=t>=L8s?1+.3*Math.sin(clamp((t-L8s)/.6)*Math.PI):1;pure.scale.setScalar(pp);potato.scale.setScalar(pp);
+   chicks.forEach((c,i)=>{const tj=t-L7s;const jmp=Math.abs(Math.sin(tj*5+i*.8))*(t>=L8s?1.0:.55)*clamp(tj/.6);const px=-6.4+i*1.75;
+    setChick(c,px,-2.3+jmp,.9+(i%2)*.4,-.3+Math.sin(tj*2+i)*.2,(tj%BEAT)<.45?.5:.05,1.1+Math.sin(tj*10+i)*.5,Math.sin(tj*5+i*.8)*.12);c.scale.setScalar(1.5)});
+   if(t>=L7s&&t<L8s){const j=Math.floor((t-L7s)/BEAT);const kk=eb(((t-L7s)%BEAT)/.25);V.set(-6.4+(j%5)*1.75,-.2,1.3);bub(V,['♪','♫','♪','♫','♪'][j%5],kk)}
+   if(t>=L8s){V.set(-1.7,1.2,1.3);bub(V,'¡Mamá, dame otro bocado!',eb((t-L8s)/.5),{fontSize:'58px'})}
   }
   if(k==='O'){cx=-.4;cz=13;cy=.8;lx=-.4;ly=-.8;hen.visible=true;hen.position.set(3.6,-2.3+Math.abs(Math.sin(u*4.2))*.35,.2);hen.rotation.y=Math.sin(u*2.1)*.35;hen.scale.setScalar(1.05);hw[1].rotation.z=-1-Math.sin(u*8.4)*.5;hw[-1].rotation.z=1+Math.sin(u*8.4+1)*.5;hlo.rotation.x=.3;
    potato.visible=pure.visible=true;pure.scale.setScalar(1);potato.scale.setScalar(1);
