@@ -1,17 +1,17 @@
 1
-00:00:00,100 --> 00:00:04,750
+00:00:09,900 --> 00:00:12,600
 Los pollitos dicen pío, pío, pío
 
 2
-00:00:04,800 --> 00:00:10,250
+00:00:12,650 --> 00:00:15,800
 cuando ven la papa y el puré que ya salió
 
 3
-00:00:10,300 --> 00:00:16,550
+00:00:15,850 --> 00:00:19,450
 La gallina va corriendo con su falda de cocina
 
 4
-00:00:16,600 --> 00:00:23,700
+00:00:19,500 --> 00:00:23,700
 y al servirles la comidita suena “cloc-cloc” la esquina
 
 5

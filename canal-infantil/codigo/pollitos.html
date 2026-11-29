@@ -113,7 +113,7 @@ const hearts=[];for(let i=0;i<8;i++){const g=new THREE.Group();const a=M(SPH,new
 const conf=[];for(let i=0;i<40;i++){const m=M(SPH,new THREE.MeshBasicMaterial({color:[0xff5b86,0xffd23a,0x4ec3ff,0x7be05f][i%4]}),0,0,0,.09,.09,.02,false);m.visible=false;sc.add(m);conf.push(m)}
 // ---------- línea de tiempo (de la canción)
 const VERSES=[
- {A:[4.04,14.8],B:[14.8,29.1],C:[29.1,36.2],D:[36.2,43.3]},
+ {A:[14.4,20.35],B:[20.35,29.1],C:[29.1,36.2],D:[36.2,43.3]},
  {A:[43.3,50.05],B:[50.05,60.2],C:[60.2,67.55],D:[67.55,72.0],O:[72.0,84.9]},
  {A:[84.9,90.7],B:[90.7,99.2],C:[99.2,107.0],D:[107.0,111.4],O:[111.4,125.1]}];
 const LYR={A:['Los pollitos dicen pío, pío, pío','cuando ven la papa y el puré que ya salió'],B:['La gallina va corriendo con su falda de cocina','y al servirles la comidita suena “cloc-cloc” la esquina'],C:['Bajo sus dos alas, calentitos, hacen “pi”','se quedan cabeceando, “trii-trii-trii”'],D:['Cuando se despiertan cantan de una vez:','“¡Mamá, dame otro bocado, que ya quiero otra vez!”']};
@@ -124,7 +124,7 @@ const BEAT=.75;
 function placeBub(el,v3,text,k,css){const p=v3.clone().project(cam);el.style.display='block';el.textContent=text;el.style.left=((p.x*.5+.5)*W-el.offsetWidth/2)+'px';el.style.top=((-p.y*.5+.5)*H-el.offsetHeight-30)+'px';el.style.transform=`scale(${k})`;if(css)Object.assign(el.style,css)}
 const V=new THREE.Vector3();
 window.setTime=function(t){
- const sn=sceneAt(t);const vi=sn?sn.v:(t<4.04?0:2);const pal=SKY[vi];
+ const sn=sceneAt(t);const vi=sn?sn.v:(t<14.4?0:2);const pal=SKY[vi];
  $('sky').style.background=`linear-gradient(${pal[0]} 0%,${pal[1]} 75%)`;$('sun').style.cssText+=`;left:${vi===0?1450:vi===1?1350:300}px;top:${vi===0?90:vi===1?150:260}px;background:radial-gradient(circle,${pal[2]} 0%,${pal[2]} 40%,rgba(255,255,255,0) 72%)`;
  hemi.color.set(vi===2?0xffc9a0:0xcfeaff);dl.color.set(vi===1?0xffd9a0:vi===2?0xffb88a:0xfff1d6);
  clouds.forEach((c,i)=>{c.position.x=[-8,6,-1,14][i]+Math.sin(t*.1+i*2)*2});
@@ -135,7 +135,7 @@ window.setTime=function(t){
  hen.visible=false;potato.visible=pure.visible=false;
  const CH=[[-6.6,.2],[-4.4,1.2],[-2.2,.6],[-.2,1.4],[1.9,.5]];
  const setChick=(c,x,y,z,ry,open,wing,tilt)=>{c.position.set(x,y,z);c.rotation.y=ry;c.rotation.z=tilt||0;c.userData.b.userData.lo.rotation.x=open;c.userData.b.userData.w1.rotation.z=-wing;c.userData.b.userData['w-1'].rotation.z=wing};
- if(t<4.04){ // intro
+ if(t<14.4){ // intro
   const u=t;cx=0;cz=12;cy=.8;ly=-.9;chicks.forEach((c,i)=>{const a=eb((u-2.0-i*.1)/.55);setChick(c,-4.8+i*2.4,-2.3+hop(t,i,.5)*clamp(a)*(t>2.0?1:0),2.5-(1-clamp(a))*0,.2*Math.sin(t*2+i),Math.abs(Math.sin(t*9+i))>.6?.5:0,.5+Math.sin(t*14+i)*.4);c.scale.setScalar(1.3*clamp(a)+.01)});
   hen.visible=false;
  } else if(sn){
