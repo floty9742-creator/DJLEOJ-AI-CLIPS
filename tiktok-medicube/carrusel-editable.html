@@ -65,7 +65,7 @@ const T={
   s1:{k:'Reseña rápida',h:'EGF NAD<br><em>Firming</em> Serum',p:'Qué trae, cómo se usa y los datos clave del frasco',sw:'Desliza'},
   s2:{k:'¿Qué es?',h:'Un sérum <em>reafirmante</em> de 30 ml',p:'Con EGF, NAD y extracto de colágeno, según lo que dice su etiqueta.',c:['EGF | NAD','Collagen Extract'],sw:'Desliza'},
   s3:{k:'Mira la etiqueta',h:'El frasco, <em>de cerca</em>',p:'"Dedicated to real results": el lema de la marca. Vidrio esmerilado rojo y gotero blanco.',sw:'Desliza'},
-  s4:{k:'Cómo usarlo',h:'Una cantidad <em>adecuada</em> en el rostro',p:'Esto es lo que indica la etiqueta (Directions). Solo uso externo.',n:'En mi frasco el líquido se ve ligero, translúcido y rosado.',sw:'Desliza'},
+  s4:{k:'Cómo usarlo',h:'Una cantidad <em>adecuada</em> en el rostro',p:'Esto es lo que indica la etiqueta (Directions). Solo uso externo.',n:'Según la etiqueta (Directions).',sw:'Desliza'},
   s5:{k:'Precauciones',h:'Lo que dice <em>la etiqueta</em>',li:['Suspende el uso si aparece irritación','Mantener fuera del alcance de los niños','No usar en menores de 3 años'],tip:'Consejo: prueba primero en una zona pequeña.',sw:'Desliza'},
   s6:{k:'Datos rápidos',h:'Lo que <em>no</em> debes pasar por alto',b:[['30','ml','1.01 fl. oz. de producto'],['Corea','','Hecho en Corea (Made in Korea)'],['12M','','Úsalo en 12 meses tras abrirlo (símbolo PAO)'],['APR','','Distribuido por APR Co., Ltd. · caducidad y lote indicados aparte']],sw:'Desliza'},
   s7:{k:'¿Y tú?',h:'¿Lo has <em>probado</em>?',p:'Cuéntame en los comentarios y guarda este post para no perderlo.',f:'Información basada en la etiqueta del producto. Opinión personal; los resultados pueden variar.'}},
@@ -74,7 +74,7 @@ const T={
   s1:{k:'Recensione veloce',h:'EGF NAD<br><em>Firming</em> Serum',p:'Cosa contiene, come si usa e i dati principali del flacone',sw:'Scorri'},
   s2:{k:"Cos'è?",h:'Un siero <em>rassodante</em> da 30 ml',p:"Con EGF, NAD ed estratto di collagene, secondo quanto riporta l'etichetta.",c:['EGF | NAD','Collagen Extract'],sw:'Scorri'},
   s3:{k:"Guarda l'etichetta",h:'Il flacone, <em>da vicino</em>',p:'"Dedicated to real results": lo slogan del marchio. Vetro rosso satinato e contagocce bianco.',sw:'Scorri'},
-  s4:{k:'Come si usa',h:'Una quantità <em>adeguata</em> sul viso',p:"Questo è ciò che indica l'etichetta (Directions). Solo per uso esterno.",n:'Nel mio flacone il liquido appare leggero, traslucido e rosato.',sw:'Scorri'},
+  s4:{k:'Come si usa',h:'Una quantità <em>adeguata</em> sul viso',p:"Questo è ciò che indica l'etichetta (Directions). Solo per uso esterno.",n:"Secondo l'etichetta (Directions).",sw:'Scorri'},
   s5:{k:'Precauzioni',h:"Cosa dice <em>l'etichetta</em>",li:["Interrompi l'uso se compare irritazione",'Tieni fuori dalla portata dei bambini','Non usare sotto i 3 anni'],tip:'Consiglio: prova prima su una piccola zona.',sw:'Scorri'},
   s6:{k:'Dati rapidi',h:'Quello che <em>non</em> devi perdere',b:[['30','ml','1.01 fl. oz. di prodotto'],['Corea','','Fatto in Corea (Made in Korea)'],['12M','','Da usare entro 12 mesi dall\'apertura (simbolo PAO)'],['APR','','Distribuito da APR Co., Ltd. · scadenza e lotto indicati a parte']],sw:'Scorri'},
   s7:{k:'E tu?',h:"L'hai <em>provato</em>?",p:'Dimmelo nei commenti e salva il post per non perderlo.',f:"Informazioni basate sull'etichetta del prodotto. Opinione personale: i risultati possono variare."}}}[L];
@@ -100,21 +100,20 @@ if(S===3){G(100,700);const d=T.s3;h=`${topbar(3)}
  <p class="lead sa" style="top:1500px;font-size:40px">${d.p}</p>${swipe(d.sw)}`}
 if(S===4){G(380,980);const d=T.s4;h=`${topbar(4)}
  <div class="sa" style="top:170px"><span class="kick">${d.k}</span><h2 style="margin-top:44px">${d.h}</h2><p class="lead" style="margin-top:28px">${d.p}</p></div>
- <div class="card" style="left:70px;top:780px;width:940px"><img src="${A}dorso-modo-de-uso.png"></div>
- <p class="lead" style="position:absolute;left:64px;top:1000px;width:440px;font-style:italic;color:var(--rose);font-size:42px">${d.n}</p>
- <img class="prod" src="${A}frasco-frontal.png" style="height:760px;left:560px;top:960px;transform:rotate(6deg)">${swipe(d.sw)}`}
+ <img class="prod" src="${A}caja.png" style="height:900px;left:70px;top:880px">
+ <img class="prod" src="${A}frasco-frontal.png" style="height:760px;left:560px;top:1020px">
+ <p class="lead" style="position:absolute;left:64px;top:1800px;font-size:34px;font-style:italic;color:var(--rose)">${d.n}</p>`}
 if(S===5){G(300,900);const d=T.s5;h=`${topbar(5)}
  <div class="sa" style="top:170px"><span class="kick">${d.k}</span><h2 style="margin-top:44px">${d.h}</h2></div>
  <div class="sa" style="top:560px">${[svg.alert,svg.kid,svg.age].map((s,i)=>`<div class="li"><div class="ic">${s}</div><div class="t">${d.li[i]}</div></div>`).join('')}</div>
- <div class="card" style="left:70px;top:1010px;width:940px"><img src="${A}dorso-precauciones.png"></div>
- <div class="card" style="left:160px;top:1230px;width:760px"><img src="${A}dorso-simbolos.png"></div>
- <p class="lead sa" style="top:1650px;font-size:40px;color:var(--rose);font-style:italic">${d.tip}</p>${swipe(d.sw)}`}
+ <p class="lead sa" style="top:1130px;font-size:40px;color:var(--rose);font-style:italic">${d.tip}</p>
+ <img class="prod" src="${A}frasco-frontal.png" style="height:640px;left:400px;top:1230px">${swipe(d.sw)}`}
 if(S===6){G(500,300);const d=T.s6;h=`${topbar(6)}
  <div class="sa" style="top:170px"><span class="kick">${d.k}</span><h2 style="margin-top:44px;max-width:900px">${d.h}</h2></div>
  <div class="grid">
   <div class="box"><b>${d.b[0][0]}<small> ${d.b[0][1]}</small></b><span>${d.b[0][2]}</span></div>
   <div class="box"><b style="font-size:92px">${d.b[1][0]}</b><span>${d.b[1][2]}</span></div>
-  <div class="box"><img src="${A}dorso-pao12m.png"><span>${d.b[2][2]}</span></div>
+  <div class="box"><b style="font-size:92px">${d.b[2][0]}</b><span>${d.b[2][2]}</span></div>
   <div class="box"><b style="font-size:92px">${d.b[3][0]}</b><span>${d.b[3][2]}</span></div></div>${swipe(d.sw)}`}
 if(S===7){G(200,760);const d=T.s7;h=`${topbar(7)}
  <div class="sa" style="top:170px"><span class="kick">${d.k}</span><h1 style="margin-top:44px">${d.h}</h1><p class="lead" style="margin-top:30px;max-width:780px">${d.p}</p></div>
