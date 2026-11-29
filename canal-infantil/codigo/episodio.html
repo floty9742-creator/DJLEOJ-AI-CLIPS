@@ -79,7 +79,7 @@ for(const [x,y,z,sx,sy,sz,c] of far)sc.add(M(SPH,ST(c,1),x,y,z,sx,sy,sz,false));
 for(const [x,z,sc_] of [[-8,-20,1],[-5,-22,.8],[6,-24,1.1],[10,-26,.9],[-12,-23,1.2],[2,-28,1]]){const g=new THREE.Group();g.add(M(new THREE.CylinderGeometry(.16,.2,1.2,8),ST(0x9b6a3c,.9),0,.6,0,1,1,1,false));g.add(M(SPH,ST(0x58b865,.8),0,1.7,0,.9,1.0,.9,false));g.position.set(x,-1.3-(Math.abs(z)-20)*.05,z);g.scale.setScalar(2.2*sc_);sc.add(g)}
 // árbol
 const bark=ST(0x9b6a3c,.95,{bumpMap:noiseTex(64,128,1.6,2),bumpScale:1.2});
-const trunk=M(new THREE.CylinderGeometry(.34,.55,3.5,20),bark,2.15,-1.55,-.6);sc.add(trunk);
+const trunk=M(new THREE.CylinderGeometry(.38,.6,4.7,24),bark,1.3,-.95,-.3);sc.add(trunk);
 const fol=new THREE.Group();fol.position.set(1.3,2.4,-.2);sc.add(fol);
 const FOLCOL=[0x2fa046,0x3bb251,0x47c25b];
 for(const [x,y,z,r,ci] of [[0,0,0,1.6,0],[-1.1,-.3,.1,1.15,1],[1.15,-.2,.1,1.2,1],[.1,.95,0,1.1,2],[-.5,-.9,.3,.9,0],[.7,-.95,.3,.9,0],[-.2,.2,.9,.9,2],[.8,.5,.8,.7,2]])fol.add(M(SPH,ST(FOLCOL[ci],.8),x,y,z,r,r,r));
@@ -89,11 +89,11 @@ const apples=ASP.map(([x,y])=>{const g=new THREE.Group();g.add(M(SPH,new THREE.M
 // cesta tejida
 const wv=document.createElement('canvas');wv.width=wv.height=128;{const x=wv.getContext('2d');x.fillStyle='#c98f4d';x.fillRect(0,0,128,128);x.strokeStyle='#a8742f';x.lineWidth=6;for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke()}}
 const wt=new THREE.CanvasTexture(wv);wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(6,2);
-const bas=new THREE.Group();bas.position.set(1.2,-2.9,.7);sc.add(bas);
+const bas=new THREE.Group();bas.position.set(1.7,-2.9,.9);sc.add(bas);
 bas.add(M(new THREE.CylinderGeometry(.8,.62,.8,32,1,true),new THREE.MeshStandardMaterial({map:wt,roughness:.9,side:THREE.DoubleSide}),0,0,0));
 const rimT=M(new THREE.TorusGeometry(.8,.07,12,40),ST(0xa8742f,.8),0,.4,0);rimT.rotation.x=Math.PI/2;bas.add(rimT);
 const inner=new THREE.Mesh(new THREE.CircleGeometry(.62,24),ST(0x7b4b22,1));inner.rotation.x=-Math.PI/2;inner.position.y=-.38;bas.add(inner);
-const FIN=[[-.3,-2.78,.85],[.3,-2.78,.85],[0,-2.74,.55],[-.15,-2.46,.72],[.2,-2.46,.72]].map(([x,y,z])=>[1.2+x,y,z]);
+const FIN=[[-.3,-2.78,.85],[.3,-2.78,.85],[0,-2.74,.55],[-.15,-2.46,.72],[.2,-2.46,.72]].map(([x,y,z])=>[1.7+x,y,z]);
 // nubes suaves
 const clouds=[];const CM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xbfe3ff,emissiveIntensity:.25});
 for(const [x,y,z,s] of [[-1.6,6.4,-6,1.1],[2.4,4.9,-7,.9],[-2.8,3.4,-9,.8]]){const g=new THREE.Group();for(const [dx,dy,r] of [[0,0,.95],[.95,-.1,.75],[-.95,-.15,.7],[.4,.45,.7],[-.4,.35,.6]])g.add(M(SPH,CM,dx,dy,0,r,r*.78,r*.7,false));g.position.set(x,y,z);g.scale.setScalar(s);sc.add(g);clouds.push(g)}
@@ -133,7 +133,7 @@ window.setTime=function(t){
  let landed=0,numShow='';let numT=0;
  apples.forEach((a,k)=>{const d=D[k],[fx,fy,fz]=FIN[k];const [hx,hy]=ASP[k];
   const fall=t-d.t0;
-  if(fall<-.0){const w=(t>d.t0-.7)?Math.sin(t*40)*.03:0;a.position.set(hx+w,hy+Math.sin(t*1.5+k)*.02,1.2);a.rotation.z=w*3;}
+  if(fall<0){const w=(t>d.t0-.7)?Math.sin(t*40)*.03:0;a.position.set(hx+w,hy+Math.sin(t*1.5+k)*.02,1.2);a.rotation.z=w*3;}
   else if(fall<.9){const u=fall/.9;a.position.set(hx+(fx-hx)*u,hy-(hy-fy)*u*u,1.2+(fz-1.2)*u);a.rotation.z=u*5}
   else{const l=fall-.9;const b=Math.abs(Math.sin(l*9))*Math.exp(-l*5)*.35;a.position.set(fx,fy+b,fz);a.rotation.z=0;landed=k+1;
    if(l<1.4){numShow=String(k+1);numT=l}}
