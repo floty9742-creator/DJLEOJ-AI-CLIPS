@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Medicube video</title>
+<style>
+@font-face{font-family:"PF";font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/playfair-display/files/playfair-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"PF";font-weight:700;font-style:italic;src:url(https://cdn.jsdelivr.net/npm/@fontsource/playfair-display/files/playfair-display-latin-700-italic.woff2) format("woff2")}
+@font-face{font-family:"IN";font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IN";font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-600-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#12040a;font-family:"IN",sans-serif;color:#f8ede7}
+#bg{position:absolute;inset:0;background:radial-gradient(1200px 1000px at 50% 30%,#7a1526 0%,#3a0a14 45%,#12040a 100%)}
+.bl{position:absolute;border-radius:50%;filter:blur(90px)}
+#cv{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+.w{display:inline-block;will-change:transform,filter,opacity}
+.kick{position:absolute;left:64px;top:84px;border:3px solid #f8ede7;border-radius:99px;padding:10px 26px;font:600 28px "IN";letter-spacing:.12em;text-transform:uppercase}
+.big{position:absolute;left:64px;right:64px;font:800 120px/1.02 "PF";letter-spacing:-.01em}
+.big em{font-style:italic;font-weight:700;color:#ff9aa5}
+.lead{position:absolute;left:64px;right:64px;font:500 44px/1.35 "IN";color:rgba(248,237,231,.9)}
+.card{position:absolute;padding:34px 44px;border-radius:40px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:3px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);font:600 52px "IN";box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.card small{display:block;font:500 28px "IN";color:rgba(248,237,231,.75);margin-top:6px;letter-spacing:.05em}
+.mq{position:absolute;left:0;white-space:nowrap;font:800 150px "PF";color:transparent;-webkit-text-stroke:3px rgba(248,237,231,.35);letter-spacing:-.01em}
+.cta{position:absolute;left:64px;right:64px;bottom:96px;text-align:center}
+.pill{display:inline-block;background:#f8ede7;color:#5b0f1c;border-radius:99px;padding:26px 54px;font:600 42px "IN"}
+.fine{position:absolute;left:64px;right:64px;bottom:40px;font:500 24px "IN";color:rgba(248,237,231,.55);text-align:center}
+#grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;width:1080px;height:1920px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<div id="bg"><div class="bl" id="b1" style="width:700px;height:700px;background:#c4243b;opacity:.55"></div><div class="bl" id="b2" style="width:600px;height:600px;background:#ff8a96;opacity:.28"></div></div>
+<div class="mq" id="mq1" style="top:820px">medicube · EGF NAD · Firming Serum · </div>
+<div class="mq" id="mq2" style="top:1520px">Collagen Extract · 30 ml · Dedicated to real results · </div>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="ui"></div><canvas id="grain" width="540" height="960"></canvas>
+<script type="module">
+import * as THREE from 'three';
+const L=new URLSearchParams(location.search).get('l')||'es';
+const TX={es:{k:'Reseña rápida',t1:'EGF NAD',t2:'Firming Serum',l1:'Serum reafirmante de 30 ml',h3:'Con <em>caja</em> y frasco',l3:'Vidrio esmerilado rojo y gotero blanco.',h4:'Dedicated to <em>real results</em>',l4:'El lema de la marca, en la etiqueta.',c:[['30 ml','1.01 fl. oz.'],['EGF | NAD','En la etiqueta'],['Collagen Extract','En la etiqueta']],h6:'¿Lo <em>probaste</em>?',cta:'Guárdalo y cuéntame',f:'Información basada en la etiqueta. Opinión personal.'},
+ it:{k:'Recensione veloce',t1:'EGF NAD',t2:'Firming Serum',l1:'Siero rassodante da 30 ml',h3:'Con <em>scatola</em> e flacone',l3:'Vetro rosso satinato e contagocce bianco.',h4:'Dedicated to <em>real results</em>',l4:"Lo slogan del marchio, sull'etichetta.",c:[['30 ml','1.01 fl. oz.'],['EGF | NAD','Sull\'etichetta'],['Collagen Extract','Sull\'etichetta']],h6:"L'hai <em>provato</em>?",cta:'Salvalo e dimmelo',f:"Informazioni basate sull'etichetta. Opinione personale."}}[L];
+const W=1080,H=1920,END=15;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>{x=clamp(x);return x>=1?1:1-Math.pow(2,-10*x)};
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eb=x=>{x=clamp(x);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.setClearColor(0,0);
+const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(28,W/H,.1,100);
+const TL=new THREE.TextureLoader();
+const load=u=>new Promise(r=>TL.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)}));
+const [tb,tx]=await Promise.all([load('../assets/frasco-frontal.png'),load('../assets/caja.png')]);
+function layered(tex,h,layers,depth,rim){const w=h*tex.image.width/tex.image.height;const g=new THREE.Group();
+ for(let i=0;i<layers;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.5,color:i===layers-1?0xffffff:new THREE.Color(rim)}));m.position.z=-depth*(layers-1-i)/(layers-1)-0;g.add(m)}
+ // brillo
+ const gl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:tex},p:{value:0}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D t;uniform float p;varying vec2 v;void main(){float a=texture2D(t,v).a;float d=(v.x+v.y*.35)-p;float s=exp(-d*d*60.)*.55;gl_FragColor=vec4(vec3(1.,.9,.9)*s*a,a*s);}'}));gl.position.z=.001;g.add(gl);g.userData={gl,w,h};return g}
+const bottle=layered(tb,6,16,.5,0x4a0b16);bottle.userData.base=0;sc.add(bottle);
+const box=layered(tx,6.6,16,.55,0x5a0e18);sc.add(box);
+// reflejo suave del frasco
+function refl(tex,h){const w=h*tex.image.width/tex.image.height;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h*.45),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:tex},o:{value:.25}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform float o;varying vec2 v;void main(){vec4 c=texture2D(t,vec2(v.x,1.-(v.y*.45)));gl_FragColor=vec4(c.rgb,c.a*o*pow(v.y,1.8));}'}));return m}
+const rb=refl(tb,6);sc.add(rb);
+// partículas
+const N=140,pg=new THREE.BufferGeometry(),pp=new Float32Array(N*3),ps=new Float32Array(N);let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+for(let i=0;i<N;i++){pp[i*3]=(rnd()-.5)*14;pp[i*3+1]=(rnd()-.5)*24;pp[i*3+2]=-3+rnd()*6;ps[i]=.5+rnd()}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const parts=new THREE.Points(pg,new THREE.PointsMaterial({size:.06,color:0xffc2c8,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));sc.add(parts);
+// UI
+const $=id=>document.getElementById(id);const ui=$('ui');
+const rev=(el,t,t0,stg=.08,dur=.7,blur=14,rise=26)=>{[...el.querySelectorAll('.w')].forEach((s,i)=>{const k=eo((t-t0-i*stg)/dur);s.style.opacity=k;s.style.filter=k>=1?'none':`blur(${(1-k)*blur}px)`;s.style.transform=`translateY(${(1-k)*rise}px)`})};
+const wr=h=>h.replace(/(<em>)?([^<\s]+)(<\/em>)?/g,(m,a,w,b)=>`${a?'<em>':''}<span class="w">${w}</span>${b?'</em>':''}`);
+function mk(html,cls,css){const d=document.createElement('div');d.className=cls;d.style.cssText=css;d.innerHTML=html;ui.appendChild(d);return d}
+const K=mk(TX.k,'kick','');
+const T1=mk(wr(TX.t1)+'<br>'+wr('<em>'+TX.t2.split(' ')[0]+'</em> '+TX.t2.split(' ')[1]),'big','top:190px');
+const L1=mk(wr(TX.l1),'lead','top:540px');
+const H3=mk(wr(TX.h3),'big','top:190px;font-size:104px');const L3=mk(wr(TX.l3),'lead','top:480px');
+const H4=mk(wr(TX.h4),'big','top:190px;font-size:104px');const L4=mk(wr(TX.l4),'lead','top:540px');
+const C=TX.c.map((c,i)=>mk(c[0]+'<small>'+c[1]+'</small>','card',`left:64px;top:${[1180,1410,1640][i]}px`));
+const H6=mk(wr(TX.h6),'big','top:190px;text-align:center;font-size:150px');
+const CT=mk('<span class="pill">'+TX.cta+'</span>','cta','');const FN=mk(TX.f,'fine','');
+const all=[T1,L1,H3,L3,H4,L4,H6,CT,FN,...C];
+const show=(el,on)=>{el.style.display=on?'block':'none'};
+// grano
+{const c=$('grain'),x=c.getContext('2d'),im=x.createImageData(540,960);let q=11;for(let i=0;i<im.data.length;i+=4){q=(q*16807)%2147483647;const v=q%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0)}
+function place(g,x,y,z,ry,rx,rz,sca){g.position.set(x,y,z);g.rotation.set(rx,ry,rz);g.scale.setScalar(sca)}
+window.setTime=function(t){
+ // fondo vivo
+ $('b1').style.left=(60+Math.sin(t*.7)*120)+'px';$('b1').style.top=(300+Math.cos(t*.5)*140)+'px';$('b2').style.left=(520+Math.cos(t*.6)*150)+'px';$('b2').style.top=(900+Math.sin(t*.8)*120)+'px';
+ $('mq1').style.transform=`translateX(${-(t*90)%1500}px)`;$('mq2').style.transform=`translateX(${-1500+(t*110)%1500}px)`;
+ const scn=t<3.2?1:t<6.2?2:t<9.2?3:t<12.4?4:5;
+ // cámara con orbita suave
+ const orb=Math.sin(t*.6)*.18;cam.position.set(Math.sin(orb)*18,0,Math.cos(orb)*18);cam.lookAt(0,0,0);
+ bottle.visible=box.visible=rb.visible=false;
+ const bt=bottle,bx=box;
+ if(scn===1){const u=t/3.2;bottle.visible=true;const k=eb(u*1.2);place(bt,0,-3.2+3.2*eo(t/1.2)-1.35,0,Math.sin(t*1.6)*.38,.05,0,.82*eo(t/.9)+.05);bt.userData.gl.material.uniforms.p.value=-.4+t*.6;
+  rb.visible=true;place(rb,0,-3.2-3*.95*.5-.45+(3.2-3.2*eo(t/1.2))*0,0,Math.sin(t*1.6)*.38,0,0,1);rb.position.y=-3.2+3.2*eo(t/1.2)-1.35-2.95;rb.scale.setScalar(.82*eo(t/.9)+.05)}
+ if(scn===2){const u=t-3.2;bottle.visible=box.visible=true;const k=eo(u/.9);
+  place(bx,-1.45,-1.5,-.6,.42-u*.04,.03,0,.8);bx.position.x=-1.45-(1-k)*5;
+  place(bt,1.75,-1.6,.9,-.34+Math.sin(u*1.4)*.12,.02,0,.62);bt.position.x=1.75+(1-k)*5;
+  bt.userData.gl.material.uniforms.p.value=-.4+u*.55;bx.userData.gl.material.uniforms.p.value=-.4+u*.5;}
+ if(scn===3){const u=t-6.2;bottle.visible=true;const k=eo(u/.8);
+  place(bt,0,-2.9,0,Math.sin(u*1.8)*.3+.1,.03,0,1.2+.04*u);bt.userData.gl.material.uniforms.p.value=-.4+u*.55}
+ if(scn===4){const u=t-9.2;bottle.visible=true;const k=eo(u/.8);
+  place(bt,1.9,-.9,.5,-.28+Math.sin(u*1.6)*.1,.02,0,.9);bt.position.x=1.9+(1-k)*5;bt.userData.gl.material.uniforms.p.value=-.4+u*.5}
+ if(scn===5){const u=t-12.4;bottle.visible=box.visible=true;const k=eb(u/1);
+  place(bt,1.35,-1.0,.8,Math.sin(u*2)*.25,.0,0,.78*k);place(bx,-1.6,-.9,-.4,.36+Math.sin(u*1.5)*.08,0,0,.78*k);bt.userData.gl.material.uniforms.p.value=-.4+u*.5;bx.userData.gl.material.uniforms.p.value=-.4+u*.45}
+ parts.rotation.y=t*.05;parts.position.y=(t*.35)%2-1;
+ R.render(sc,cam);
+ // UI por escena
+ all.forEach(e=>show(e,false));show(K,t<12.4);
+ if(scn===1){show(T1,true);show(L1,true);rev(T1,t,.25,.09,.8,16,30);rev(L1,t,1.5,.05,.6,8,14)}
+ if(scn===2){const u=t-3.2;show(H3,true);show(L3,true);rev(H3,u,.1,.08,.7,14,26);rev(L3,u,.9,.05,.6,8,12)}
+ if(scn===3){const u=t-6.2;show(H4,true);show(L4,true);rev(H4,u,.1,.08,.7,14,26);rev(L4,u,.9,.05,.6,8,12)}
+ if(scn===4){const u=t-9.2;C.forEach((c,i)=>{show(c,true);const k=eb((u-.2-i*.35)/.8);c.style.opacity=clamp(k);const sw=Math.sin(u*1.4+i)*4;c.style.transform=`translateX(${(1-clamp(k))*-120}px) perspective(800px) rotateY(${sw+(1-clamp(k))*40}deg) rotateX(${Math.cos(u*1.2+i)*3}deg)`})}
+ if(scn===5){const u=t-12.4;show(H6,true);show(CT,true);show(FN,true);rev(H6,u,.1,.1,.8,16,30);const k=eb((u-.9)/.7);CT.style.opacity=clamp(k);CT.style.transform=`translateY(${(1-clamp(k))*40}px) scale(${1+.03*Math.sin(u*5)})`;FN.style.opacity=clamp((u-1.4)/.5)}
+ document.body.style.opacity=t>END-.4?Math.max(0,(END-t)/.4):1;
+};
+await document.fonts.ready;window.READY=true;window.setTime(0);
+</script></body></html>
