@@ -20,7 +20,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#8fd3ff;font-fam
 #fin p{font:700 70px "FR";color:#fff;margin-top:20px;text-shadow:0 6px 0 #d9741a}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
-<div id="sky"></div><div id="sun"></div><canvas id="cv" width="1920" height="1080"></canvas>
+<div id="sky"></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;z-index:5;pointer-events:none"></div><div id="sun"></div><canvas id="cv" width="1920" height="1080"></canvas>
 <div id="ui"><div id="title"><small>Canción infantil</small><h1>Los pollitos<br>dicen pío</h1></div><div id="sub"></div></div>
 <div id="fin"><h2>¡Fin!</h2><p>¡Gracias por cantar con nosotros!</p></div>
 <script type="module">
@@ -113,7 +113,7 @@ const hearts=[];for(let i=0;i<8;i++){const g=new THREE.Group();const a=M(SPH,new
 const conf=[];for(let i=0;i<40;i++){const m=M(SPH,new THREE.MeshBasicMaterial({color:[0xff5b86,0xffd23a,0x4ec3ff,0x7be05f][i%4]}),0,0,0,.09,.09,.02,false);m.visible=false;sc.add(m);conf.push(m)}
 // ---------- línea de tiempo (de la canción)
 const VERSES=[
- {A:[4.2,16.2],B:[16.2,28.4],C:[28.7,35.3],D:[35.7,43.3]},
+ {A:[4.04,16.2],B:[16.2,28.4],C:[28.7,35.3],D:[35.7,43.3]},
  {A:[43.3,51.1],B:[51.1,59],C:[59.4,66.6],D:[67.2,77.6],O:[77.6,84.9]},
  {A:[84.9,91.6],B:[91.6,98.3],C:[98.7,105.9],D:[106.7,114.5],O:[114.5,125.1]}];
 const LYR={A:['Los pollitos dicen pío, pío, pío','cuando ven la papa y el puré que ya salió'],B:['La gallina va corriendo con su falda de cocina','y al servirles la comidita suena “cloc-cloc” la esquina'],C:['Bajo sus dos alas, calentitos, hacen “pi”','se quedan cabeceando, “trii-trii-trii”'],D:['Cuando se despiertan cantan de una vez:','“¡Mamá, dame otro bocado, que ya quiero otra vez!”']};
@@ -124,7 +124,7 @@ const BEAT=.75;
 function placeBub(el,v3,text,k,css){const p=v3.clone().project(cam);el.style.display='block';el.textContent=text;el.style.left=((p.x*.5+.5)*W-el.offsetWidth/2)+'px';el.style.top=((-p.y*.5+.5)*H-el.offsetHeight-30)+'px';el.style.transform=`scale(${k})`;if(css)Object.assign(el.style,css)}
 const V=new THREE.Vector3();
 window.setTime=function(t){
- const sn=sceneAt(t);const vi=sn?sn.v:(t<4.2?0:2);const pal=SKY[vi];
+ const sn=sceneAt(t);const vi=sn?sn.v:(t<4.04?0:2);const pal=SKY[vi];
  $('sky').style.background=`linear-gradient(${pal[0]} 0%,${pal[1]} 75%)`;$('sun').style.cssText+=`;left:${vi===0?1450:vi===1?1350:300}px;top:${vi===0?90:vi===1?150:260}px;background:radial-gradient(circle,${pal[2]} 0%,${pal[2]} 40%,rgba(255,255,255,0) 72%)`;
  hemi.color.set(vi===2?0xffc9a0:0xcfeaff);dl.color.set(vi===1?0xffd9a0:vi===2?0xffb88a:0xfff1d6);
  clouds.forEach((c,i)=>{c.position.x=[-8,6,-1,14][i]+Math.sin(t*.1+i*2)*2});
@@ -135,8 +135,8 @@ window.setTime=function(t){
  hen.visible=false;potato.visible=pure.visible=false;
  const CH=[[-6.6,.2],[-4.4,1.2],[-2.2,.6],[-.2,1.4],[1.9,.5]];
  const setChick=(c,x,y,z,ry,open,wing,tilt)=>{c.position.set(x,y,z);c.rotation.y=ry;c.rotation.z=tilt||0;c.userData.b.userData.lo.rotation.x=open;c.userData.b.userData.w1.rotation.z=-wing;c.userData.b.userData['w-1'].rotation.z=wing};
- if(t<4.2){ // intro
-  const u=t;cx=0;cz=12;cy=.8;ly=-.9;chicks.forEach((c,i)=>{const a=eb((u-.2-i*.3)/.7);setChick(c,-4.8+i*2.4,-2.3+hop(t,i,.5)*clamp(a),2.5-(1-clamp(a))*0,.2*Math.sin(t*2+i),Math.abs(Math.sin(t*9+i))>.6?.5:0,.5+Math.sin(t*14+i)*.4);c.scale.setScalar(1.3*clamp(a)+.01)});
+ if(t<4.04){ // intro
+  const u=t;cx=0;cz=12;cy=.8;ly=-.9;chicks.forEach((c,i)=>{const a=eb((u-2.0-i*.1)/.55);setChick(c,-4.8+i*2.4,-2.3+hop(t,i,.5)*clamp(a)*(t>2.0?1:0),2.5-(1-clamp(a))*0,.2*Math.sin(t*2+i),Math.abs(Math.sin(t*9+i))>.6?.5:0,.5+Math.sin(t*14+i)*.4);c.scale.setScalar(1.3*clamp(a)+.01)});
   hen.visible=false;
  } else if(sn){
   const {k,u,dur}=sn;const lines=LYR[k]||[];
@@ -144,8 +144,8 @@ window.setTime=function(t){
   if(k==='A'){cx=-2.6+Math.sin(u*.2)*.6;cz=11.5;cy=.5;lx=-2.6;ly=-.9;potato.visible=pure.visible=true;
    const pop=eb(u/.8);pure.scale.setScalar(Math.max(.001,pop));potato.scale.setScalar(Math.max(.001,eb((u-.3)/.8)));
    steam.forEach((s,i)=>{s.visible=true;const q=((u*.5+i/6)%1);s.position.set(.9+Math.sin(q*6+i)*.2,1.8+q*1.6,Math.cos(i)*.1);s.scale.setScalar(.1+q*.25);s.material.opacity=.5*(1-q)});
-   chicks.forEach((c,i)=>{const[x,z]=CH[i];const mouth=(Math.floor(u/BEAT)%5===i&&(u%BEAT)<.45)?.5:0;setChick(c,x+Math.sin(u*.7+i)*.2,-2.3+hop(u,i*1.1,.4),z+.8,.35+Math.sin(u+i)*.15,mouth,.6+Math.sin(u*9+i)*.5,Math.sin(u*4.2+i)*.06);c.scale.setScalar(1.5);
-    if(mouth){V.set(x,-.3,z+.8);bub(V,'¡pío!',eb((u%BEAT)/.25))}});
+   chicks.forEach((c,i)=>{const[x,z]=CH[i];const mouth=(u>1.25&&Math.floor((u-1.25)/BEAT)%5===i&&((u-1.25)%BEAT)<.45)?.5:0;setChick(c,x+Math.sin(u*.7+i)*.2,-2.3+hop(u,i*1.1,.4),z+.8,.35+Math.sin(u+i)*.15,mouth,.6+Math.sin(u*9+i)*.5,Math.sin(u*4.2+i)*.06);c.scale.setScalar(1.5);
+    if(mouth){V.set(x,-.3,z+.8);bub(V,'¡pío!',eb(((u-1.25)%BEAT)/.25))}});
   }
   if(k==='B'){const run=clamp(u/4.2);const hx_=8.5-run*(8.5-.2);cx=(8.5-run*8.5)*.55-1;cz=12;cy=.6;lx=cx;ly=-.7;
    hen.visible=true;hen.scale.setScalar(1.05);const wad=run<1?1:0;hen.position.set(hx_,-2.3+(wad?Math.abs(Math.sin(u*9))*.28:0),.6);hen.rotation.y=-.45*(1-run)+Math.PI*0+(wad?Math.sin(u*9)*.05:0)-.2*run;hen.rotation.z=wad?Math.sin(u*9)*.05:0;
@@ -177,9 +177,10 @@ window.setTime=function(t){
   const half=u<dur/2?0:1;const line=lines[half]||'';$('sub').textContent=line;
  }
  // intro título
- const tt=$('title');tt.style.display=t<4.2?'block':'none';tt.style.opacity=t>3.5?1-(t-3.5)/.7:1;tt.style.transform=`translateY(${(1-eb(t/.9))*-300}px)`;
- if(t<4.2)$('sub').textContent='';
- if(!sn&&t>=4.2){}
+ const tt=$('title');const tin=eb((t-2.0)/.5),tex=clamp((t-4.04)/.28);tt.style.display=(t>=2.0&&t<4.4)?'block':'none';tt.style.transform=`translateY(${-tex*tex*900}px) scale(${.2+.8*clamp(tin)})`;tt.style.opacity=clamp(tin*1.2)*(1-tex*.8);
+ const fl=Math.max(Math.exp(-Math.max(0,t-2.0)*9)*(t>=2.0&&t<2.6?1:0),Math.exp(-Math.max(0,t-4.04)*9)*(t>=4.04&&t<4.6?1:0));$('flash').style.opacity=.55*fl;
+ if(t<4.04)$('sub').textContent='';
+ 
  cam.position.set(cx,cy,cz);cam.lookAt(lx,ly,0);
  // el titulo cubre la parte superior; las burbujas se ocultan en intro
  // final
