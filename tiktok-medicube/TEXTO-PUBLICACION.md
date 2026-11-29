@@ -27,3 +27,9 @@ Ojo: en TikTok y en la UE las afirmaciones cosméticas están reguladas; si lo p
 - `es/` y `it/`: las 7 imágenes de cada idioma.
 - `assets/`: frasco recortado (sin fondo ni mano) y detalles de etiqueta.
 - `carrusel-editable.html`: plantilla para cambiar textos (se abre con `?s=1&l=es`, `s` = slide 1-7).
+
+## Actualización
+- Carpetas: `es-claro/`, `it-claro/` (fondo claro, recomendado para TikTok Shop) y `es-vino/`, `it-vino/` (fondo granate).
+- El frasco frontal usa la foto de estudio que enviaste (más nitidez). La trasera es tu foto recortada.
+- Imágenes de producto 2000×2000 en `../tiktok-shop/`.
+- Derechos: la foto frontal parece de un minorista. Para vender en TikTok Shop, usa la imagen oficial que te dé la marca o el distribuidor.

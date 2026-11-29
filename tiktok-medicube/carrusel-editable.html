@@ -25,7 +25,7 @@ p.lead{font:400 44px/1.4 "IN";color:rgba(248,237,231,.92)}
 .card img{display:block;width:100%}
 .li{display:flex;gap:28px;align-items:flex-start;margin-bottom:34px}
 .ic{flex:none;width:92px;height:92px;border-radius:26px;background:rgba(248,237,231,.12);border:3px solid rgba(248,237,231,.5);display:flex;align-items:center;justify-content:center}
-.ic svg{width:52px;height:52px}
+.ic{color:var(--cream)}.ic svg{width:52px;height:52px}
 .li div.t{font:600 44px/1.25 "IN"}
 .grid{position:absolute;left:64px;right:64px;top:520px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .box{background:rgba(248,237,231,.1);border:3px solid rgba(248,237,231,.35);border-radius:44px;padding:44px 40px;min-height:440px;display:flex;flex-direction:column;justify-content:space-between}
@@ -38,10 +38,27 @@ p.lead{font:400 44px/1.4 "IN";color:rgba(248,237,231,.92)}
 .swipe i:before{content:"";position:absolute;left:41px;top:27px;width:14px;height:14px;border-right:3px solid var(--cream);border-top:3px solid var(--cream);transform:rotate(45deg)}
 .fine{position:absolute;left:64px;right:64px;bottom:60px;font:400 27px/1.4 "IN";color:rgba(248,237,231,.62)}
 .sa{position:absolute;left:64px;right:64px}
+
+.claro{--cream:#3b0b16;--rose:#b3213a;color:#3b0b16}
+.claro #bg{background:radial-gradient(1300px 1000px at 75% 8%,#ffffff 0%,#f6ebe7 40%,#e3cfc9 100%)}
+.claro #glow{background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 62%)}
+.claro #grain{opacity:.04}
+.claro .top{color:rgba(59,11,22,.7)}
+.claro .kick,.claro .chip{border-color:#3b0b16}
+.claro p.lead{color:rgba(59,11,22,.9)}
+.claro .prod{filter:drop-shadow(0 46px 50px rgba(70,20,30,.38))}
+.claro .card{box-shadow:0 34px 70px rgba(70,20,30,.28);border:3px solid rgba(255,255,255,.7)}
+.claro .ic{background:rgba(59,11,22,.07);border-color:rgba(59,11,22,.45)}
+.claro .ic svg{stroke:#3b0b16}.claro .ic svg *{stroke:#3b0b16}
+.claro .box{background:rgba(255,255,255,.55);border-color:rgba(59,11,22,.22)}
+.claro .box span{color:rgba(59,11,22,.88)}
+.claro .swipe i{border-color:#3b0b16}.claro .swipe i:after{background:#3b0b16}.claro .swipe i:before{border-color:#3b0b16}
+.claro .fine{color:rgba(59,11,22,.62)}
+.claro h1 em,.claro h2 em{color:#b3213a}
 </style></head><body>
 <div id="bg"></div><div id="glow"></div><div id="root"></div><canvas id="grain" width="540" height="960" style="position:absolute;inset:0;width:1080px;height:1920px"></canvas>
 <script>
-const Q=new URLSearchParams(location.search);const S=+(Q.get('s')||1),L=Q.get('l')||'es';
+const Q=new URLSearchParams(location.search);if(Q.get('t')==='claro')document.body.classList.add('claro');const S=+(Q.get('s')||1),L=Q.get('l')||'es';
 const T={
  es:{
   top:'Reseña rápida',
@@ -63,9 +80,9 @@ const T={
   s7:{k:'E tu?',h:"L'hai <em>provato</em>?",p:'Dimmelo nei commenti e salva il post per non perderlo.',f:"Informazioni basate sull'etichetta del prodotto. Opinione personale: i risultati possono variare."}}}[L];
 const A='./assets/';
 const svg={
- alert:'<svg viewBox="0 0 48 48" fill="none" stroke="#f8ede7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 3 42h42L24 6z"/><path d="M24 19v11M24 36v.5"/></svg>',
- kid:'<svg viewBox="0 0 48 48" fill="none" stroke="#f8ede7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="6"/><path d="M12 42v-10a12 12 0 0124 0v10"/></svg>',
- age:'<svg viewBox="0 0 48 48" fill="none" stroke="#f8ede7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M24 12v13l8 5"/></svg>'};
+ alert:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 3 42h42L24 6z"/><path d="M24 19v11M24 36v.5"/></svg>',
+ kid:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="6"/><path d="M12 42v-10a12 12 0 0124 0v10"/></svg>',
+ age:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"/><path d="M24 12v13l8 5"/></svg>'};
 const swipe=t=>t?`<div class="swipe">${t}<i></i></div>`:'';
 const topbar=n=>`<div class="top"><span>Medicube · ${T.top}</span><span>0${n} / 07</span></div>`;
 const G=(x,y)=>{const g=document.getElementById('glow');g.style.left=x+'px';g.style.top=y+'px'};
