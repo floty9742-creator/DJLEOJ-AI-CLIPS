@@ -8,14 +8,21 @@ export default function App() {
         <p className="text-center text-xs tracking-[0.3em] text-amber-300/80 uppercase">
           Bozza di proposta · logo di esempio
         </p>
-        <div className="h-[70vh] min-h-[360px] w-full">
+        <div className="relative h-[70vh] min-h-[360px] w-full">
+          <img
+            src="/cesar-logo.png"
+            alt="Cesar Barber Shop"
+            className="absolute inset-0 m-auto h-[80%] w-[80%] object-contain"
+          />
           <ElectricLogo
-            src="/cesar-logo.jpg"
-            color="#ffe6b0"
-            glowColor="#ff3b2f"
+            src="/cesar-logo.png"
+            color="#dbe8ff"
+            glowColor="#ff2d2d"
             scale={0.8}
-            fill={0.15}
+            fill={0}
+            glow={0.45}
             theme="dark"
+            className="absolute inset-0 mix-blend-screen"
           />
         </div>
       </section>
