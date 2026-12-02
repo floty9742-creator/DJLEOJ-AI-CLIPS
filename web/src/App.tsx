@@ -1,5 +1,4 @@
 import ElectricLogo from "@/components/ElectricLogo";
-import ThreeDMarqueeDemo from "@/components/3d-marquee-demo";
 
 export default function App() {
   return (
@@ -8,7 +7,7 @@ export default function App() {
         <p className="text-center text-xs tracking-[0.3em] text-amber-300/80 uppercase">
           Bozza di proposta · logo di esempio
         </p>
-        <div className="relative h-[70vh] min-h-[360px] w-full">
+        <div className="relative h-[85vh] min-h-[420px] w-full">
           <img
             src="/cesar-logo.png"
             alt="Cesar Barber Shop"
@@ -26,7 +25,6 @@ export default function App() {
           />
         </div>
       </section>
-      <ThreeDMarqueeDemo />
     </main>
   );
 }
