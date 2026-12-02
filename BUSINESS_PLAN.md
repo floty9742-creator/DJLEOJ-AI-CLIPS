@@ -39,3 +39,19 @@ y varios años de crecimiento. Es una meta a largo plazo, no de una noche.
 ## Riesgos
 - Derechos de autor: trabajar solo con contenido del cliente o con su permiso.
 - Competencia (OpusClip y similares): diferenciarse con nicho (p. ej. creadores italianos / hispanohablantes) y precio.
+
+## Investigación de mercado (2 dic 2026)
+Aviso: casi todas las fuentes son blogs de empresas que venden herramientas, así que las cifras son orientativas.
+
+- **Servicios de clips/repurposing para empresas y creadores (B2B):** retainers citados de ~2.500-5.000 $/mes por cliente. Es el modelo mejor alineado con este repo.
+- **Clipping a comisión (Whop, Vyro...):** ~0,50-3 $ por 1.000 visitas (media ~1 $). Ingresos bajos y dependientes de visitas verificables. No sirve como negocio principal.
+- **Ingresos por anuncios de Shorts:** céntimos por 1.000 visitas. Descartado.
+- **Agencia de automatización con IA:** 3.000-10.000 $ por proyecto según blogs; el SaaS pequeño suele tardar 12-18 meses en llegar a 5.000 $/mes.
+- **Ruta recomendada:** servicio primero, luego productizar la herramienta (SaaS).
+
+Fuentes:
+- https://dev.to/kyle_clipspeedai/how-video-agencies-are-adding-10kmonth-services-using-ai-clipping-38kn
+- https://www.opus.pro/blog/why-creator-agencies-are-booming-ai-video-tools
+- https://openclip.app/guides/how-much-do-clippers-make
+- https://www.opus.pro/blog/whop-content-rewards
+- https://startupik.com/how-much-do-ai-saas-apps-actually-earn-founder-data/
