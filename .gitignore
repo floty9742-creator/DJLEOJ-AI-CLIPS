@@ -225,3 +225,4 @@ private/
 # Logo del cliente (no subir)
 web/public/cesar-logo.jpg
 web/public/cesar-logo.png
+web/dist-pole/
