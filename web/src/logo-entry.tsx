@@ -29,8 +29,9 @@ function LogoHero({ src }: { src: string }) {
         scale={0.82}
         fill={0}
         glow={0.45}
+        strands={2}
         theme="dark"
-        style={{ position: "absolute", inset: 0, mixBlendMode: "screen" }}
+        style={{ position: "absolute", inset: 0 }}
       />
     </div>
   );

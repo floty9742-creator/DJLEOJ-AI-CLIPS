@@ -14,6 +14,8 @@ const FAR = 1e20;
 const ARCS = 5;
 const PULSES = 3;
 const PIXEL_BUDGET = 4e6;
+const MAX_DPR = 1; // rendimiento: dibuja a resolución CSS
+const MIN_FRAME_MS = 32; // rendimiento: máximo ~30 fps
 
 const hexToRgb = hex => {
   let h = String(hex || '').replace('#', '');
@@ -654,7 +656,7 @@ const ElectricLogo = ({
     if (!container) return undefined;
 
     const renderer = new Renderer({
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      dpr: Math.min(window.devicePixelRatio || 1, MAX_DPR),
       alpha: true,
       premultipliedAlpha: true,
       antialias: false
@@ -792,7 +794,7 @@ const ElectricLogo = ({
     const applyResize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
       uniforms.uResolution.value = [width, height];
     };
@@ -804,6 +806,10 @@ const ElectricLogo = ({
 
     const frame = now => {
       raf = 0;
+      if (!resizePending && now - last < MIN_FRAME_MS) {
+        if (visible) raf = requestAnimationFrame(frame);
+        return;
+      }
       if (resizePending) {
         resizePending = false;
         applyResize();
