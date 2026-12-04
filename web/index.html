@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DJLEOJ CLIPS</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+  .slide.active{opacity:1}
+  .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+  .slide.active img{animation:kb 7s ease-out forwards}
+  .slide:nth-child(even).active img{animation-name:kb2}
+  @keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.18) translate(-2%,-1.5%)}}
+  @keyframes kb2{from{transform:scale(1.18) translate(2%,1%)}to{transform:scale(1.02) translate(0,0)}}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 40%,rgba(0,0,0,.75));pointer-events:none}
+  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;z-index:2}
+  .logo{font-weight:800;letter-spacing:.22em;font-size:1rem}
+  nav a{color:#fff;text-decoration:none;margin-left:24px;font-size:.85rem;letter-spacing:.12em;opacity:.8}
+  nav a:hover{opacity:1}
+  .hero{position:absolute;left:5vw;right:5vw;bottom:14vh;z-index:2}
+  .hero h1{font-size:clamp(2.4rem,8vw,6rem);line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;animation:rise 1.2s ease both}
+  .hero p{margin-top:14px;font-size:clamp(1rem,2.2vw,1.35rem);opacity:.85;max-width:34ch;animation:rise 1.2s .25s ease both}
+  .btn{display:inline-block;margin-top:26px;padding:14px 30px;border:1.5px solid #fff;color:#fff;text-decoration:none;letter-spacing:.15em;font-size:.85rem;animation:rise 1.2s .5s ease both;transition:.25s}
+  .btn:hover{background:#fff;color:#000}
+  @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+  .dots{position:absolute;bottom:5vh;left:5vw;display:flex;gap:10px;z-index:2}
+  .dots button{width:38px;height:3px;border:0;background:rgba(255,255,255,.35);cursor:pointer;overflow:hidden;position:relative}
+  .dots button.on::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:bar 6s linear forwards}
+  @keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.slide.active img,.hero *,.dots button.on::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="slides">
+  <div class="slide active"><img src="img/cut1.webp" alt="Corte fade con línea marcada"></div>
+  <div class="slide"><img src="img/cut2.webp" alt="Corte tipo bowl con fade"></div>
+  <div class="slide"><img src="img/cut3.webp" alt="Corte texturizado con fade bajo"></div>
+  <div class="slide"><img src="img/cut4.webp" alt="Corte clásico con degradado"></div>
+</div>
+<div class="shade"></div>
+<header>
+  <div class="logo">DJLEOJ CLIPS</div>
+  <nav><a href="#">CORTES</a><a href="#">RESERVAR</a><a href="#">CONTACTO</a></nav>
+</header>
+<section class="hero">
+  <h1>Cortes con<br>carácter</h1>
+  <p>Fades, texturas y líneas limpias. Tu mejor versión en cada clip.</p>
+  <a class="btn" href="#">RESERVAR</a>
+</section>
+<div class="dots" id="dots"></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')],dots=document.getElementById('dots');
+  let i=0,t;
+  slides.forEach((_,n)=>{const b=document.createElement('button');b.setAttribute('aria-label','Foto '+(n+1));b.onclick=()=>go(n);dots.appendChild(b)});
+  function go(n){
+    slides[i].classList.remove('active');
+    i=(n+slides.length)%slides.length;
+    const s=slides[i];s.classList.remove('active');void s.offsetWidth;s.classList.add('active');
+    [...dots.children].forEach((d,k)=>{d.classList.remove('on');if(k===i){void d.offsetWidth;d.classList.add('on')}});
+    clearTimeout(t);t=setTimeout(()=>go(i+1),6000);
+  }
+  go(0);
+</script>
+</body>
+</html>
