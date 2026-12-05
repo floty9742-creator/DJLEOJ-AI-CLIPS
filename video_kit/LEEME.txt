@@ -1,0 +1,14 @@
+SLOW EMBER NIGHTS - KIT PARA ARMAR EL VIDEO DE 5 HORAS EN 4K
+
+1) Extrae esta carpeta (si la descargaste en ZIP) en un lugar facil, p. ej. el Escritorio.
+2) Abre PowerShell DENTRO de la carpeta video_kit:
+   Explorador de archivos -> entra en video_kit -> clic en la barra de direcciones -> escribe powershell -> Enter.
+3) Pega estos comandos, uno por uno (o todos juntos):
+
+winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements
+$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+ffmpeg -stream_loop -1 -i SlowEmberNights_loop_4K.mp4 -stream_loop -1 -i SlowEmberNights_audio_block.flac -map 0:v -map 1:a -c:v copy -tag:v hvc1 -c:a aac -b:a 192k -af "afade=t=in:d=3,afade=t=out:st=17992:d=8" -t 18000 SlowEmberNights_5h_4K.mp4
+
+4) Tarda unos 6 minutos. Resultado: SlowEmberNights_5h_4K.mp4 (unos 13 GB) en la misma carpeta.
+   Necesitas unos 14 GB libres en el disco.
+5) Subelo en studio.youtube.com -> Crear -> Subir videos.
